@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long Division for Kids</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f3ff; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .container { width: 100%; max-width: 660px; }
+  h1 { font-size: 22px; font-weight: 500; color: #26215C; margin-bottom: 1.25rem; }
+
+  .k-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 1.25rem; padding: 14px 16px; background: #EEEDFE; border-radius: 16px; border: 2px solid #AFA9EC; }
+  .k-controls label { font-size: 14px; font-weight: 500; color: #3C3489; }
+  .k-controls input[type=number] { width: 80px; font-size: 18px; font-weight: 500; border-radius: 10px; border: 2px solid #AFA9EC; padding: 4px 8px; text-align: center; background: #fff; color: #3C3489; }
+  .k-controls input[type=number]:focus { outline: none; border-color: #7F77DD; }
+  .k-div-sym { font-size: 22px; font-weight: 500; color: #534AB7; }
+
+  .bracket-area { overflow-x: auto; padding: 8px 0 8px; }
+  .q-row { display: flex; }
+  .q-cell { width: 52px; text-align: center; font-size: 36px; font-weight: 500; color: #185FA5; line-height: 1.1; min-height: 44px; }
+  .b-row { display: flex; align-items: flex-end; }
+  .divisor-c { font-size: 36px; font-weight: 500; padding-right: 10px; border-right: 4px solid #2C2C2A; padding-bottom: 6px; color: #854F0B; }
+  .dv-wrap { border-top: 4px solid #2C2C2A; padding: 6px 4px 0; display: flex; }
+  .d-cell { font-size: 36px; font-weight: 500; width: 52px; text-align: center; color: #2C2C2A; border-radius: 10px; transition: background 0.25s, color 0.25s; }
+  .d-cell.active { background: #FAC775; color: #412402; }
+
+  .work-area { margin-top: 1rem; }
+  .work-block { border-radius: 14px; padding: 10px 14px; margin-bottom: 0; transition: opacity 0.2s; }
+  .work-block.dim { opacity: 0.4; }
+  .work-block.cur { opacity: 1; }
+  .work-top { font-size: 22px; font-weight: 500; }
+  .work-sub { font-size: 13px; margin-top: 2px; }
+  .w-working { background: #FAEEDA; border: 2px solid #EF9F27; }
+  .w-working .work-top { color: #412402; }
+  .w-working .work-sub { color: #633806; }
+  .w-prod { background: #E6F1FB; border: 2px solid #85B7EB; }
+  .w-prod .work-top { color: #042C53; }
+  .w-prod .work-sub { color: #185FA5; }
+  .w-rem { background: #EEEDFE; border: 2px solid #AFA9EC; }
+  .w-rem .work-top { color: #26215C; }
+  .w-rem .work-sub { color: #534AB7; }
+
+  .expl-box { border-radius: 14px; padding: 14px 16px; margin-top: 1rem; background: #E1F5EE; border: 2px solid #5DCAA5; font-size: 15px; line-height: 1.65; color: #04342C; min-height: 52px; }
+  .expl-box strong { color: #085041; }
+  .done-box { background: #EAF3DE; border: 2px solid #97C459; border-radius: 14px; padding: 12px 16px; margin-top: 12px; font-size: 16px; font-weight: 500; color: #173404; }
+
+  .nav-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .k-btn { font-size: 16px; font-weight: 500; padding: 9px 20px; border-radius: 12px; cursor: pointer; border: 2px solid; transition: opacity 0.15s, transform 0.1s; }
+  .k-btn:active { transform: scale(0.96); }
+  .k-btn:disabled { opacity: 0.3; cursor: default; }
+  .btn-prev { background: #FBEAF0; border-color: #ED93B1; color: #4B1528; }
+  .btn-next { background: #EEEDFE; border-color: #7F77DD; color: #26215C; }
+  .btn-reset { background: #FAEEDA; border-color: #EF9F27; color: #412402; }
+  .step-ct { font-size: 13px; color: #5F5E5A; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Long division step-by-step</h1>
+
+  <div class="k-controls">
+    <label for="kd">Dividend</label>
+    <input type="number" id="kd" value="952" min="1" max="9999" step="1">
+    <span class="k-div-sym">÷</span>
+    <label for="kr2">Divisor</label>
+    <input type="number" id="kr2" value="4" min="1" max="99" step="1">
+  </div>
+
+  <div class="bracket-area">
+    <div id="q-row" class="q-row"></div>
+    <div class="b-row">
+      <div id="divisor-c" class="divisor-c"></div>
+      <div id="dv-wrap" class="dv-wrap"></div>
+    </div>
+  </div>
+
+  <div class="work-area" id="work-area"></div>
+  <div class="expl-box" id="expl-box">Press <strong>Next step</strong> to start!</div>
+  <div id="done-box" style="display:none" class="done-box"></div>
+
+  <div class="nav-row">
+    <button class="k-btn btn-prev" id="btn-prev" disabled>← Back</button>
+    <button class="k-btn btn-next" id="btn-next">Next step →</button>
+    <button class="k-btn btn-reset" id="btn-reset">↺ New problem</button>
+    <span class="step-ct" id="step-ct"></span>
+  </div>
+</div>
+
+<script>
+(function(){
+  let dividend, divisor, steps, cur;
+
+  function buildSteps(dv, dr) {
+    const s = String(dv), n = s.length, arr = [];
+    let rem = 0, qd = [];
+    for (let i = 0; i < n; i++) {
+      const working = rem * 10 + parseInt(s[i]);
+      const q = Math.floor(working / dr);
+      const prod = q * dr;
+      rem = working - prod;
+      qd.push(q);
+      arr.push({ i, brought: parseInt(s[i]), working, q, prod, rem, qSoFar: qd.slice(), isLast: i === n-1 });
+    }
+    return arr;
+  }
+
+  function renderBracket() {
+    const dvStr = String(dividend);
+    const n = dvStr.length;
+    const padLeft = String(divisor).length * 22 + 22;
+    const qRow = document.getElementById('q-row');
+    qRow.style.paddingLeft = padLeft + 'px';
+    qRow.innerHTML = '';
+    const s = cur >= 0 ? steps[Math.min(cur, steps.length-1)] : null;
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      d.className = 'q-cell';
+      d.textContent = (s && i < s.qSoFar.length) ? s.qSoFar[i] : '';
+      qRow.appendChild(d);
+    }
+    document.getElementById('divisor-c').textContent = divisor;
+    const wrap = document.getElementById('dv-wrap');
+    wrap.innerHTML = '';
+    const activeIdx = cur >= 0 ? steps[Math.min(cur, steps.length-1)].i : -1;
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      d.className = 'd-cell' + (i === activeIdx ? ' active' : '');
+      d.textContent = dvStr[i];
+      wrap.appendChild(d);
+    }
+  }
+
+  function renderWork() {
+    const area = document.getElementById('work-area');
+    if (cur < 0) { area.innerHTML = ''; return; }
+    let html = '';
+    for (let i = 0; i <= cur && i < steps.length; i++) {
+      const s = steps[i];
+      const cls = i === cur ? 'cur' : 'dim';
+      html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <div class="work-block w-working ${cls}">
+          <div class="work-top">${s.working}</div>
+          <div class="work-sub">working number</div>
+        </div>
+        <div class="work-block w-prod ${cls}">
+          <div class="work-top">&minus; ${s.prod}</div>
+          <div class="work-sub">${s.q} &times; ${divisor}</div>
+        </div>
+        <div class="work-block w-rem ${cls}">
+          <div class="work-top">= ${s.rem}</div>
+          <div class="work-sub">remainder</div>
+        </div>
+      </div>`;
+    }
+    area.innerHTML = html;
+  }
+
+  function renderExpl() {
+    const box = document.getElementById('expl-box');
+    const done = document.getElementById('done-box');
+    done.style.display = 'none';
+    if (cur < 0) { box.innerHTML = 'Press <strong>Next step</strong> to start!'; return; }
+    const s = steps[cur];
+    let t = '';
+    if (cur === 0) {
+      t = `Look at the first digit: <strong>${s.working}</strong>. How many times does <strong>${divisor}</strong> fit into <strong>${s.working}</strong>? <strong>${s.q}</strong> time${s.q!==1?'s':''}! Write <strong>${s.q}</strong> above. Then: ${s.q} &times; ${divisor} = <strong>${s.prod}</strong>. Take that away: ${s.working} &minus; ${s.prod} = <strong>${s.rem}</strong> left over.`;
+    } else {
+      const prev = steps[cur-1];
+      t = `We had <strong>${prev.rem}</strong> left over. Bring down the next digit <strong>${s.brought}</strong> to make <strong>${s.working}</strong>. ${divisor} fits into ${s.working} <strong>${s.q}</strong> time${s.q!==1?'s':''}! Write <strong>${s.q}</strong> above. ${s.q} &times; ${divisor} = <strong>${s.prod}</strong>. Take it away: ${s.working} &minus; ${s.prod} = <strong>${s.rem}</strong> left over.`;
+    }
+    box.innerHTML = t;
+    if (s.isLast) {
+      const q = steps.map(x => x.q).join('');
+      done.style.display = 'block';
+      done.innerHTML = `${dividend} &divide; ${divisor} = <strong>${parseInt(q)}</strong>${s.rem > 0 ? ` remainder <strong>${s.rem}</strong>` : ' — no remainder!'}`;
+    }
+    document.getElementById('step-ct').textContent = `Step ${cur+1} of ${steps.length}`;
+    document.getElementById('btn-prev').disabled = cur <= 0;
+    document.getElementById('btn-next').disabled = cur >= steps.length - 1;
+  }
+
+  function init() {
+    dividend = Math.max(1, parseInt(document.getElementById('kd').value) || 952);
+    divisor  = Math.max(1, parseInt(document.getElementById('kr2').value) || 4);
+    steps = buildSteps(dividend, divisor);
+    cur = -1;
+    document.getElementById('btn-prev').disabled = true;
+    document.getElementById('btn-next').disabled = false;
+    document.getElementById('step-ct').textContent = '';
+    document.getElementById('done-box').style.display = 'none';
+    renderBracket();
+    renderWork();
+    renderExpl();
+  }
+
+  document.getElementById('btn-next').onclick = () => { if (cur < steps.length-1) { cur++; renderBracket(); renderWork(); renderExpl(); } };
+  document.getElementById('btn-prev').onclick = () => { if (cur > 0) { cur--; renderBracket(); renderWork(); renderExpl(); } };
+  document.getElementById('btn-reset').onclick = init;
+  document.getElementById('kd').oninput = init;
+  document.getElementById('kr2').oninput = init;
+
+  init();
+})();
+</script>
+</body>
+</html>
